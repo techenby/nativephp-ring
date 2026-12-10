@@ -75,7 +75,13 @@ enum AlarmsFunctions {
                 tint: parameters["tint"] as? String
             )
 
-            let result = AlarmsKitBridge.blocking { await AlarmsKitBridge.schedule(spec) }
+            let attempt = AlarmsKitBridge.AlarmAttempt()
+            let result = AlarmsKitBridge.blocking(timeout: 60) {
+                await AlarmsKitBridge.schedule(spec, isAbandoned: attempt.isAbandoned)
+            }
+            if result == nil {
+                attempt.abandon()
+            }
 
             switch result {
             case .some(nil):
@@ -284,8 +290,10 @@ enum AlarmsKitBridge {
     }
 
     /// Schedule (or replace) an alarm. Returns nil when it is scheduled, or
-    /// why it isn't: "denied" or "failed".
-    static func schedule(_ spec: AlarmSpec) async -> String? {
+    /// why it isn't: "denied", "failed" or "timeout". A caller that stopped
+    /// waiting (the user took too long on the permission prompt) has already
+    /// told PHP "no", so the alarm must not be scheduled behind its back.
+    static func schedule(_ spec: AlarmSpec, isAbandoned: @escaping @Sendable () -> Bool = { false }) async -> String? {
         let manager = AlarmManager.shared
 
         var state = manager.authorizationState
@@ -295,6 +303,9 @@ enum AlarmsKitBridge {
         }
         guard state == .authorized else {
             return "denied"
+        }
+        guard !isAbandoned() else {
+            return "timeout"
         }
 
         let uuid = AlarmsStore.uuid(for: spec.id)
@@ -340,6 +351,13 @@ enum AlarmsKitBridge {
 
         do {
             _ = try await manager.schedule(id: uuid, configuration: configuration)
+
+            if isAbandoned() {
+                try? manager.cancel(id: uuid)
+
+                return "timeout"
+            }
+
             AlarmsStore.save(spec)
 
             return nil
@@ -370,6 +388,24 @@ enum AlarmsKitBridge {
         }
 
         return semaphore.wait(timeout: .now() + timeout) == .success ? box.value : nil
+    }
+
+    final class AlarmAttempt: @unchecked Sendable {
+        private let lock = NSLock()
+        private var abandoned = false
+
+        func abandon() {
+            lock.lock()
+            abandoned = true
+            lock.unlock()
+        }
+
+        @Sendable func isAbandoned() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+
+            return abandoned
+        }
     }
 
     private final class ResultBox<T>: @unchecked Sendable {

@@ -76,7 +76,7 @@ On iOS, the first `schedule()` asks the user if they haven't answered yet. On An
 
 ### Events
 
-Events reach PHP only while the app is running. A stopped alarm still opens its URL when the app isn't running.
+Events reach PHP only while the app is running, and only screens that are open hear them. A stopped alarm still opens its URL when the app isn't running, but when the alarm opens a URL, the screen that was listening for `AlarmStopped` may already be gone. Use the URL itself as the signal in that case.
 
 | Event | Payload | When |
 | --- | --- | --- |

@@ -72,7 +72,7 @@ Alarms::status();             // AlarmStatus: supported, authorization, exact, f
 Alarms::requestPermission();  // Asks the user; the answer arrives as PermissionChanged.
 ```
 
-You don't have to call `requestPermission()`. On iOS, the first `schedule()` asks if the user hasn't answered yet. Call it earlier to ask at a better moment.
+On iOS, the first `schedule()` asks the user if they haven't answered yet. On Android, `schedule()` returns `false` until notifications are allowed, because the ringing screen and its Stop button live in a notification. Call `requestPermission()` first, at a moment that makes sense in your app.
 
 ### Events
 

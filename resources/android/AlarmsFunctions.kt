@@ -57,6 +57,12 @@ object AlarmsFunctions {
                 tint = parameters["tint"] as? String,
             )
 
+            // Without notifications the alarm would ring with no screen and no
+            // Stop button, so refuse and let the app fall back, as iOS does.
+            if (!AlarmPermissions.canNotify(context)) {
+                return BridgeResponse.success(mapOf("scheduled" to false, "reason" to "denied"))
+            }
+
             val exact = AlarmScheduler.schedule(context, spec)
 
             return BridgeResponse.success(mapOf("scheduled" to true, "exact" to exact))

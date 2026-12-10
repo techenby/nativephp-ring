@@ -1,4 +1,4 @@
-# Alarms for NativePHP Mobile
+# Ring for NativePHP Mobile
 
 Alarms and timers that ring like the Clock app's: full screen, through the silent switch and Focus, until the user stops them.
 
@@ -10,9 +10,9 @@ A notification plays its sound once, and silent mode mutes it. Use this when mis
 ## Installation
 
 ```bash
-composer require techenby/nativephp-alarms
+composer require techenby/nativephp-ring
 php artisan vendor:publish --tag=nativephp-plugins-provider
-php artisan native:plugin:register techenby/nativephp-alarms
+php artisan native:plugin:register techenby/nativephp-ring
 php artisan native:plugin:list
 ```
 
@@ -21,15 +21,15 @@ Then rebuild the app with `php artisan native:run`.
 ## Usage
 
 ```php
-use Techenby\Alarms\Facades\Alarms;
+use Techenby\Ring\Facades\Ring;
 
 // Ring in 10 minutes.
-Alarms::timer('pasta', 600)
+Ring::timer('pasta', 600)
     ->title('Pasta is ready')
     ->schedule();
 
 // Ring at a date and time.
-Alarms::at('wake-up', now()->addDay()->setTime(7, 0))
+Ring::at('wake-up', now()->addDay()->setTime(7, 0))
     ->title('Wake up')
     ->repeatButton('Snooze', 9 * 60)
     ->schedule();
@@ -38,7 +38,7 @@ Alarms::at('wake-up', now()->addDay()->setTime(7, 0))
 `schedule()` returns `false` when the device can't ring the alarm: iOS before 26, alarms not allowed, or the app running outside a device. Use that to fall back to a notification:
 
 ```php
-$ringing = Alarms::timer("step-{$step}", $seconds)
+$ringing = Ring::timer("step-{$step}", $seconds)
     ->title("Step {$step} timer")
     ->repeatButton('+1 min', 60)
     ->opens("/recipes/{$recipe->id}/cook")
@@ -65,11 +65,11 @@ Scheduling an alarm with an id that's already scheduled replaces it.
 ### Other methods
 
 ```php
-Alarms::cancel('pasta');      // Cancels it, or silences it if it's ringing.
-Alarms::cancelAll();          // Cancels every alarm this app scheduled.
-Alarms::scheduled();          // list<ScheduledAlarm>: id, title, firesAt, ringing, url.
-Alarms::status();             // AlarmStatus: supported, authorization, exact, fullScreen, canRing().
-Alarms::requestPermission();  // Asks the user; the answer arrives as PermissionChanged.
+Ring::cancel('pasta');      // Cancels it, or silences it if it's ringing.
+Ring::cancelAll();          // Cancels every alarm this app scheduled.
+Ring::scheduled();          // list<ScheduledAlarm>: id, title, firesAt, ringing, url.
+Ring::status();             // AlarmStatus: supported, authorization, exact, fullScreen, canRing().
+Ring::requestPermission();  // Asks the user; the answer arrives as PermissionChanged.
 ```
 
 On iOS, the first `schedule()` asks the user if they haven't answered yet. On Android, `schedule()` returns `false` until notifications are allowed, because the ringing screen and its Stop button live in a notification. Call `requestPermission()` first, at a moment that makes sense in your app.
@@ -80,13 +80,13 @@ Events reach PHP only while the app is running, and only screens that are open h
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `Techenby\Alarms\Events\AlarmStopped` | `id`, `url` | The user stopped a ringing alarm. |
-| `Techenby\Alarms\Events\AlarmRepeated` | `id`, `firesAt` (Unix seconds) | The user pressed the repeat button. |
-| `Techenby\Alarms\Events\PermissionChanged` | `authorization`: `authorized`, `denied` or `notDetermined` | After `requestPermission()`, or the prompt the first `schedule()` shows. |
+| `Techenby\Ring\Events\AlarmStopped` | `id`, `url` | The user stopped a ringing alarm. |
+| `Techenby\Ring\Events\AlarmRepeated` | `id`, `firesAt` (Unix seconds) | The user pressed the repeat button. |
+| `Techenby\Ring\Events\PermissionChanged` | `authorization`: `authorized`, `denied` or `notDetermined` | After `requestPermission()`, or the prompt the first `schedule()` shows. |
 
 ```php
 use Native\Mobile\Attributes\OnNative;
-use Techenby\Alarms\Events\AlarmStopped;
+use Techenby\Ring\Events\AlarmStopped;
 
 #[OnNative(AlarmStopped::class)]
 public function alarmStopped(string $id, ?string $url = null): void
@@ -98,10 +98,10 @@ public function alarmStopped(string $id, ?string $url = null): void
 ### JavaScript
 
 ```js
-import { Alarms, Events } from '@techenby/nativephp-alarms';
+import { Ring, Events } from '@techenby/nativephp-ring';
 import { on } from '@nativephp/native';
 
-await Alarms.timer('pasta', 600, { title: 'Pasta is ready', repeatLabel: '+1 min', repeatSeconds: 60 });
+await Ring.timer('pasta', 600, { title: 'Pasta is ready', repeatLabel: '+1 min', repeatSeconds: 60 });
 on(Events.AlarmStopped, ({ id }) => console.log(`${id} stopped`));
 ```
 

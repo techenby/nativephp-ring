@@ -1,10 +1,10 @@
 <?php
 
-namespace Techenby\Alarms\Tests;
+namespace Techenby\Ring\Tests;
 
 use Native\Mobile\NativeServiceProvider;
 use Orchestra\Testbench\TestCase as BaseTestCase;
-use Techenby\Alarms\AlarmsServiceProvider;
+use Techenby\Ring\RingServiceProvider;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -12,7 +12,7 @@ abstract class TestCase extends BaseTestCase
     {
         return [
             NativeServiceProvider::class,
-            AlarmsServiceProvider::class,
+            RingServiceProvider::class,
         ];
     }
 

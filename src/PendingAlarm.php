@@ -1,6 +1,6 @@
 <?php
 
-namespace Techenby\Alarms;
+namespace Techenby\Ring;
 
 use DateTimeInterface;
 use InvalidArgumentException;
@@ -20,7 +20,7 @@ class PendingAlarm
     protected ?string $tint = null;
 
     public function __construct(
-        protected Alarms $alarms,
+        protected Ring $ring,
         public readonly string $id,
         public readonly DateTimeInterface $firesAt,
     ) {}
@@ -90,7 +90,7 @@ class PendingAlarm
      */
     public function schedule(): bool
     {
-        return $this->alarms->send($this);
+        return $this->ring->send($this);
     }
 
     /**

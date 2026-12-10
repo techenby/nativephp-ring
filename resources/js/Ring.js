@@ -1,10 +1,10 @@
 /**
- * Alarms for NativePHP Mobile.
+ * Ring: alarms and timers for NativePHP Mobile.
  *
  * @example
- * import { Alarms, Events } from '@techenby/nativephp-alarms';
+ * import { Ring, Events } from '@techenby/nativephp-ring';
  *
- * await Alarms.timer('pasta', 600, { title: 'Pasta is ready', repeatLabel: '+1 min', repeatSeconds: 60 });
+ * await Ring.timer('pasta', 600, { title: 'Pasta is ready', repeatLabel: '+1 min', repeatSeconds: 60 });
  */
 
 const baseUrl = '/_native/api/call';
@@ -44,27 +44,27 @@ function payload(id, firesAt, options = {}) {
 }
 
 async function schedule(id, firesAt, options = {}) {
-    const result = await bridgeCall('Alarms.Schedule', payload(id, firesAt, options));
+    const result = await bridgeCall('Ring.Schedule', payload(id, firesAt, options));
 
     return result?.scheduled === true;
 }
 
-export const Alarms = {
+export const Ring = {
     /** Ring `seconds` from now. Resolves to false when the device can't ring it. */
     timer: (id, seconds, options = {}) => schedule(id, new Date(Date.now() + seconds * 1000), options),
     /** Ring at a Date. Resolves to false when the device can't ring it. */
     at: (id, date, options = {}) => schedule(id, date, options),
-    status: () => bridgeCall('Alarms.Status'),
-    requestPermission: () => bridgeCall('Alarms.RequestPermission'),
-    cancel: (id) => bridgeCall('Alarms.Cancel', { id }),
-    cancelAll: () => bridgeCall('Alarms.CancelAll'),
-    scheduled: async () => (await bridgeCall('Alarms.Scheduled'))?.alarms ?? [],
+    status: () => bridgeCall('Ring.Status'),
+    requestPermission: () => bridgeCall('Ring.RequestPermission'),
+    cancel: (id) => bridgeCall('Ring.Cancel', { id }),
+    cancelAll: () => bridgeCall('Ring.CancelAll'),
+    scheduled: async () => (await bridgeCall('Ring.Scheduled'))?.alarms ?? [],
 };
 
 export const Events = {
-    AlarmStopped: 'Techenby\\Alarms\\Events\\AlarmStopped',
-    AlarmRepeated: 'Techenby\\Alarms\\Events\\AlarmRepeated',
-    PermissionChanged: 'Techenby\\Alarms\\Events\\PermissionChanged',
+    AlarmStopped: 'Techenby\\Ring\\Events\\AlarmStopped',
+    AlarmRepeated: 'Techenby\\Ring\\Events\\AlarmRepeated',
+    PermissionChanged: 'Techenby\\Ring\\Events\\PermissionChanged',
 };
 
-export default Alarms;
+export default Ring;

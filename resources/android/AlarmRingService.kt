@@ -1,4 +1,4 @@
-package com.techenby.alarms
+package com.techenby.ring
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -31,12 +31,12 @@ import androidx.core.app.NotificationCompat
 class AlarmRingService : Service() {
 
     companion object {
-        const val ACTION_RING = "com.techenby.alarms.RING"
-        const val ACTION_STOP = "com.techenby.alarms.STOP"
-        const val ACTION_REPEAT = "com.techenby.alarms.REPEAT"
-        const val ACTION_SILENCE = "com.techenby.alarms.SILENCE"
+        const val ACTION_RING = "com.techenby.ring.RING"
+        const val ACTION_STOP = "com.techenby.ring.STOP"
+        const val ACTION_REPEAT = "com.techenby.ring.REPEAT"
+        const val ACTION_SILENCE = "com.techenby.ring.SILENCE"
 
-        private const val CHANNEL_ID = "techenby_alarms"
+        private const val CHANNEL_ID = "techenby_ring"
         private const val NOTIFICATION_ID = 0x41_4C_52
         private const val TIMEOUT_MILLIS = 10 * 60 * 1000L
 
@@ -179,7 +179,7 @@ class AlarmRingService : Service() {
                 start()
             }
         } catch (e: Exception) {
-            Log.e("Alarms", "Could not play the alarm sound: ${e.message}")
+            Log.e("Ring", "Could not play the alarm sound: ${e.message}")
             null
         }
     }

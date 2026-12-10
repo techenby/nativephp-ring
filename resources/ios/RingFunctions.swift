@@ -6,9 +6,9 @@ import SwiftUI
 
 // MARK: - Bridge Functions
 
-enum AlarmsFunctions {
+enum RingFunctions {
 
-    // MARK: Alarms.Status
+    // MARK: Ring.Status
 
     class Status: BridgeFunction {
         func execute(parameters: [String: Any]) throws -> [String: Any] {
@@ -23,40 +23,40 @@ enum AlarmsFunctions {
 
             return BridgeResponse.success(data: [
                 "supported": true,
-                "authorization": AlarmsKitBridge.authorizationName(AlarmManager.shared.authorizationState),
+                "authorization": RingAlarmKit.authorizationName(AlarmManager.shared.authorizationState),
                 "exact": true,
                 "fullScreen": true,
             ])
         }
     }
 
-    // MARK: Alarms.RequestPermission
+    // MARK: Ring.RequestPermission
 
     class RequestPermission: BridgeFunction {
         func execute(parameters: [String: Any]) throws -> [String: Any] {
             guard #available(iOS 26.0, *) else {
-                AlarmsEvents.permissionChanged("denied")
+                RingEvents.permissionChanged("denied")
 
                 return BridgeResponse.success(data: ["requested": false])
             }
 
             Task {
                 let state = (try? await AlarmManager.shared.requestAuthorization()) ?? .denied
-                AlarmsEvents.permissionChanged(AlarmsKitBridge.authorizationName(state))
+                RingEvents.permissionChanged(RingAlarmKit.authorizationName(state))
             }
 
             return BridgeResponse.success(data: ["requested": true])
         }
     }
 
-    // MARK: Alarms.Schedule
+    // MARK: Ring.Schedule
 
     class Schedule: BridgeFunction {
         func execute(parameters: [String: Any]) throws -> [String: Any] {
             guard let id = parameters["id"] as? String, !id.isEmpty else {
                 return BridgeResponse.error(code: "INVALID_PARAMETERS", message: "id is required")
             }
-            guard let firesAt = AlarmsStore.number(parameters["firesAt"]) else {
+            guard let firesAt = RingStore.number(parameters["firesAt"]) else {
                 return BridgeResponse.error(code: "INVALID_PARAMETERS", message: "firesAt is required")
             }
 
@@ -70,14 +70,14 @@ enum AlarmsFunctions {
                 title: parameters["title"] as? String ?? "Alarm",
                 stopLabel: parameters["stopLabel"] as? String ?? "Stop",
                 repeatLabel: parameters["repeatLabel"] as? String,
-                repeatSeconds: AlarmsStore.number(parameters["repeatSeconds"]),
+                repeatSeconds: RingStore.number(parameters["repeatSeconds"]),
                 url: parameters["url"] as? String,
                 tint: parameters["tint"] as? String
             )
 
-            let attempt = AlarmsKitBridge.AlarmAttempt()
-            let result = AlarmsKitBridge.blocking(timeout: 60) {
-                await AlarmsKitBridge.schedule(spec, isAbandoned: attempt.isAbandoned)
+            let attempt = RingAlarmKit.AlarmAttempt()
+            let result = RingAlarmKit.blocking(timeout: 60) {
+                await RingAlarmKit.schedule(spec, isAbandoned: attempt.isAbandoned)
             }
             if result == nil {
                 attempt.abandon()
@@ -94,7 +94,7 @@ enum AlarmsFunctions {
         }
     }
 
-    // MARK: Alarms.Cancel
+    // MARK: Ring.Cancel
 
     class Cancel: BridgeFunction {
         func execute(parameters: [String: Any]) throws -> [String: Any] {
@@ -103,20 +103,20 @@ enum AlarmsFunctions {
             }
 
             if #available(iOS 26.0, *) {
-                AlarmsKitBridge.cancel(id)
+                RingAlarmKit.cancel(id)
             }
 
             return BridgeResponse.success(data: ["cancelled": true])
         }
     }
 
-    // MARK: Alarms.CancelAll
+    // MARK: Ring.CancelAll
 
     class CancelAll: BridgeFunction {
         func execute(parameters: [String: Any]) throws -> [String: Any] {
             if #available(iOS 26.0, *) {
-                for spec in AlarmsStore.all() {
-                    AlarmsKitBridge.cancel(spec.id)
+                for spec in RingStore.all() {
+                    RingAlarmKit.cancel(spec.id)
                 }
             }
 
@@ -124,7 +124,7 @@ enum AlarmsFunctions {
         }
     }
 
-    // MARK: Alarms.Scheduled
+    // MARK: Ring.Scheduled
 
     class Scheduled: BridgeFunction {
         func execute(parameters: [String: Any]) throws -> [String: Any] {
@@ -137,9 +137,9 @@ enum AlarmsFunctions {
 
             var alarms: [[String: Any]] = []
 
-            for spec in AlarmsStore.all() {
-                guard let state = states[AlarmsStore.uuid(for: spec.id)] else {
-                    AlarmsStore.remove(spec.id)
+            for spec in RingStore.all() {
+                guard let state = states[RingStore.uuid(for: spec.id)] else {
+                    RingStore.remove(spec.id)
                     continue
                 }
 
@@ -173,8 +173,8 @@ struct AlarmSpec: Codable {
     var tint: String?
 }
 
-enum AlarmsStore {
-    private static let key = "techenby.alarms.specs"
+enum RingStore {
+    private static let key = "techenby.ring.specs"
     private static let lock = NSLock()
 
     static func all() -> [AlarmSpec] {
@@ -216,7 +216,7 @@ enum AlarmsStore {
             return uuid
         }
 
-        var bytes = Array(SHA256.hash(data: Data("techenby.alarms:\(id)".utf8)).prefix(16))
+        var bytes = Array(SHA256.hash(data: Data("techenby.ring:\(id)".utf8)).prefix(16))
         bytes[6] = (bytes[6] & 0x0F) | 0x50
         bytes[8] = (bytes[8] & 0x3F) | 0x80
 
@@ -251,19 +251,19 @@ enum AlarmsStore {
 
 // MARK: - Events
 
-enum AlarmsEvents {
+enum RingEvents {
     static func stopped(_ id: String, url: String?) {
         var payload: [String: Any] = ["id": id]
         if let url { payload["url"] = url }
-        send("Techenby\\Alarms\\Events\\AlarmStopped", payload)
+        send("Techenby\\Ring\\Events\\AlarmStopped", payload)
     }
 
     static func repeated(_ id: String, firesAt: Double) {
-        send("Techenby\\Alarms\\Events\\AlarmRepeated", ["id": id, "firesAt": Int(firesAt)])
+        send("Techenby\\Ring\\Events\\AlarmRepeated", ["id": id, "firesAt": Int(firesAt)])
     }
 
     static func permissionChanged(_ authorization: String) {
-        send("Techenby\\Alarms\\Events\\PermissionChanged", ["authorization": authorization])
+        send("Techenby\\Ring\\Events\\PermissionChanged", ["authorization": authorization])
     }
 
     private static func send(_ event: String, _ payload: [String: Any]) {
@@ -279,7 +279,7 @@ enum AlarmsEvents {
 struct NativePHPAlarmMetadata: AlarmMetadata {}
 
 @available(iOS 26.0, *)
-enum AlarmsKitBridge {
+enum RingAlarmKit {
     static func authorizationName(_ state: AlarmManager.AuthorizationState) -> String {
         switch state {
         case .authorized: return "authorized"
@@ -299,7 +299,7 @@ enum AlarmsKitBridge {
         var state = manager.authorizationState
         if state == .notDetermined {
             state = (try? await manager.requestAuthorization()) ?? .denied
-            AlarmsEvents.permissionChanged(authorizationName(state))
+            RingEvents.permissionChanged(authorizationName(state))
         }
         guard state == .authorized else {
             return "denied"
@@ -308,7 +308,7 @@ enum AlarmsKitBridge {
             return "timeout"
         }
 
-        let uuid = AlarmsStore.uuid(for: spec.id)
+        let uuid = RingStore.uuid(for: spec.id)
         try? manager.cancel(id: uuid)
 
         let secondaryButton = spec.repeatLabel.flatMap { label -> AlarmButton? in
@@ -358,21 +358,21 @@ enum AlarmsKitBridge {
                 return "timeout"
             }
 
-            AlarmsStore.save(spec)
+            RingStore.save(spec)
 
             return nil
         } catch {
-            print("Alarms.Schedule error: \(error)")
+            print("Ring.Schedule error: \(error)")
 
             return "failed"
         }
     }
 
     static func cancel(_ id: String) {
-        let uuid = AlarmsStore.uuid(for: id)
+        let uuid = RingStore.uuid(for: id)
         try? AlarmManager.shared.stop(id: uuid)
         try? AlarmManager.shared.cancel(id: uuid)
-        AlarmsStore.remove(id)
+        RingStore.remove(id)
     }
 
     /// Run async AlarmKit work from a synchronous bridge call. Returns nil
@@ -442,7 +442,7 @@ struct StopAlarmIntent: LiveActivityIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        AlarmsIntentActions.stop(alarmId, open: false)
+        RingIntentActions.stop(alarmId, open: false)
 
         return .result()
     }
@@ -464,7 +464,7 @@ struct StopAlarmAndOpenIntent: LiveActivityIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        AlarmsIntentActions.stop(alarmId, open: true)
+        RingIntentActions.stop(alarmId, open: true)
 
         return .result()
     }
@@ -485,18 +485,18 @@ struct RepeatAlarmIntent: LiveActivityIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        guard var spec = AlarmsStore.spec(alarmId), let seconds = spec.repeatSeconds else {
-            try? AlarmManager.shared.stop(id: AlarmsStore.uuid(for: alarmId))
+        guard var spec = RingStore.spec(alarmId), let seconds = spec.repeatSeconds else {
+            try? AlarmManager.shared.stop(id: RingStore.uuid(for: alarmId))
 
             return .result()
         }
 
-        try? AlarmManager.shared.stop(id: AlarmsStore.uuid(for: alarmId))
+        try? AlarmManager.shared.stop(id: RingStore.uuid(for: alarmId))
 
         spec.firesAt = Date().timeIntervalSince1970 + seconds
 
-        if await AlarmsKitBridge.schedule(spec) == nil {
-            AlarmsEvents.repeated(spec.id, firesAt: spec.firesAt)
+        if await RingAlarmKit.schedule(spec) == nil {
+            RingEvents.repeated(spec.id, firesAt: spec.firesAt)
         }
 
         return .result()
@@ -504,13 +504,13 @@ struct RepeatAlarmIntent: LiveActivityIntent {
 }
 
 @available(iOS 26.0, *)
-enum AlarmsIntentActions {
+enum RingIntentActions {
     static func stop(_ id: String, open: Bool) {
-        let url = AlarmsStore.spec(id)?.url
+        let url = RingStore.spec(id)?.url
 
-        try? AlarmManager.shared.stop(id: AlarmsStore.uuid(for: id))
-        AlarmsStore.remove(id)
-        AlarmsEvents.stopped(id, url: url)
+        try? AlarmManager.shared.stop(id: RingStore.uuid(for: id))
+        RingStore.remove(id)
+        RingEvents.stopped(id, url: url)
 
         if open, let url, let link = URL(string: url) {
             DispatchQueue.main.async {

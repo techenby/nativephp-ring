@@ -1,4 +1,4 @@
-package com.techenby.alarms
+package com.techenby.ring
 
 import android.Manifest
 import android.app.AlarmManager
@@ -23,7 +23,7 @@ import com.nativephp.mobile.ui.MainActivity
 import com.nativephp.mobile.utils.NativeActionCoordinator
 import org.json.JSONObject
 
-object AlarmsFunctions {
+object RingFunctions {
 
     class Status(private val context: Context) : BridgeFunction {
         override fun execute(parameters: Map<String, Any>): Map<String, Any> {
@@ -153,7 +153,7 @@ data class AlarmSpec(
 }
 
 object AlarmStore {
-    private const val PREFS = "techenby_alarms"
+    private const val PREFS = "techenby_ring"
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -174,9 +174,9 @@ object AlarmStore {
 }
 
 object AlarmScheduler {
-    private const val TAG = "Alarms"
-    const val EXTRA_ID = "com.techenby.alarms.ID"
-    const val ACTION_FIRE = "com.techenby.alarms.FIRE"
+    private const val TAG = "Ring"
+    const val EXTRA_ID = "com.techenby.ring.ID"
+    const val ACTION_FIRE = "com.techenby.ring.FIRE"
 
     /** Returns whether the alarm will ring on the second (exact) or may be late (inexact). */
     fun schedule(context: Context, spec: AlarmSpec): Boolean {
@@ -211,7 +211,7 @@ object AlarmScheduler {
     fun firePendingIntent(context: Context, id: String): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             action = ACTION_FIRE
-            data = Uri.parse("techenby-alarms://fire/${Uri.encode(id)}")
+            data = Uri.parse("techenby-ring://fire/${Uri.encode(id)}")
             putExtra(EXTRA_ID, id)
         }
 
@@ -240,7 +240,7 @@ object AlarmScheduler {
 }
 
 object AlarmPermissions {
-    private const val PREFS = "techenby_alarms_permissions"
+    private const val PREFS = "techenby_ring_permissions"
     private const val ASKED = "asked"
 
     fun canScheduleExact(context: Context): Boolean {
@@ -283,7 +283,7 @@ object AlarmPermissions {
             markAsked(activity)
             var launcher: androidx.activity.result.ActivityResultLauncher<String>? = null
             launcher = activity.activityResultRegistry.register(
-                "techenby-alarms-notifications",
+                "techenby-ring-notifications",
                 ActivityResultContracts.RequestPermission()
             ) {
                 launcher?.unregister()
@@ -304,7 +304,7 @@ object AlarmPermissions {
 
         var launcher: androidx.activity.result.ActivityResultLauncher<Intent>? = null
         launcher = activity.activityResultRegistry.register(
-            "techenby-alarms-exact",
+            "techenby-ring-exact",
             ActivityResultContracts.StartActivityForResult()
         ) {
             launcher?.unregister()
@@ -326,21 +326,21 @@ object AlarmPermissions {
 /** Events reach PHP only while the app is running; a stopped alarm still opens its URL. */
 object AlarmEvents {
     fun stopped(id: String, url: String?) {
-        send("Techenby\\Alarms\\Events\\AlarmStopped", JSONObject().apply {
+        send("Techenby\\Ring\\Events\\AlarmStopped", JSONObject().apply {
             put("id", id)
             if (url != null) put("url", url)
         })
     }
 
     fun repeated(id: String, firesAtMillis: Long) {
-        send("Techenby\\Alarms\\Events\\AlarmRepeated", JSONObject().apply {
+        send("Techenby\\Ring\\Events\\AlarmRepeated", JSONObject().apply {
             put("id", id)
             put("firesAt", firesAtMillis / 1000)
         })
     }
 
     fun permissionChanged(authorization: String) {
-        send("Techenby\\Alarms\\Events\\PermissionChanged", JSONObject().apply {
+        send("Techenby\\Ring\\Events\\PermissionChanged", JSONObject().apply {
             put("authorization", authorization)
         })
     }
@@ -351,7 +351,7 @@ object AlarmEvents {
             try {
                 NativeActionCoordinator.dispatchEvent(activity, event, payload.toString())
             } catch (e: Exception) {
-                Log.w("Alarms", "Could not dispatch $event: ${e.message}")
+                Log.w("Ring", "Could not dispatch $event: ${e.message}")
             }
         }
     }

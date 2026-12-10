@@ -1,6 +1,6 @@
 <?php
 
-namespace Techenby\Alarms;
+namespace Techenby\Ring;
 
 final readonly class AlarmStatus
 {

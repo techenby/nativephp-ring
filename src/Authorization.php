@@ -1,6 +1,6 @@
 <?php
 
-namespace Techenby\Alarms;
+namespace Techenby\Ring;
 
 enum Authorization: string
 {

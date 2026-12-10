@@ -1,6 +1,6 @@
 <?php
 
-namespace Techenby\Alarms\Events;
+namespace Techenby\Ring\Events;
 
 use Illuminate\Foundation\Events\Dispatchable;
 

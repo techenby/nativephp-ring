@@ -1,12 +1,12 @@
 <?php
 
-namespace Techenby\Alarms\Facades;
+namespace Techenby\Ring\Facades;
 
 use DateTimeInterface;
 use Illuminate\Support\Facades\Facade;
-use Techenby\Alarms\AlarmStatus;
-use Techenby\Alarms\PendingAlarm;
-use Techenby\Alarms\ScheduledAlarm;
+use Techenby\Ring\AlarmStatus;
+use Techenby\Ring\PendingAlarm;
+use Techenby\Ring\ScheduledAlarm;
 
 /**
  * @method static PendingAlarm timer(string $id, int $seconds)
@@ -17,12 +17,12 @@ use Techenby\Alarms\ScheduledAlarm;
  * @method static void cancelAll()
  * @method static list<ScheduledAlarm> scheduled()
  *
- * @see \Techenby\Alarms\Alarms
+ * @see \Techenby\Ring\Ring
  */
-class Alarms extends Facade
+class Ring extends Facade
 {
     protected static function getFacadeAccessor(): string
     {
-        return \Techenby\Alarms\Alarms::class;
+        return \Techenby\Ring\Ring::class;
     }
 }

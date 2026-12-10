@@ -1,4 +1,4 @@
-package com.techenby.alarms
+package com.techenby.ring
 
 import android.content.BroadcastReceiver
 import android.content.Context

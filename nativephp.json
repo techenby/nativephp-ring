@@ -1,46 +1,46 @@
 {
-    "namespace": "Alarms",
+    "namespace": "Ring",
 
     "bridge_functions": [
         {
-            "name": "Alarms.Status",
-            "android": "com.techenby.alarms.AlarmsFunctions.Status",
+            "name": "Ring.Status",
+            "android": "com.techenby.ring.RingFunctions.Status",
             "android_params": ["context"],
-            "ios": "AlarmsFunctions.Status",
+            "ios": "RingFunctions.Status",
             "description": "Whether alarms can ring on this device, and whether the user allows them"
         },
         {
-            "name": "Alarms.RequestPermission",
-            "android": "com.techenby.alarms.AlarmsFunctions.RequestPermission",
-            "ios": "AlarmsFunctions.RequestPermission",
+            "name": "Ring.RequestPermission",
+            "android": "com.techenby.ring.RingFunctions.RequestPermission",
+            "ios": "RingFunctions.RequestPermission",
             "description": "Ask the user to allow alarms (emits PermissionChanged)"
         },
         {
-            "name": "Alarms.Schedule",
-            "android": "com.techenby.alarms.AlarmsFunctions.Schedule",
+            "name": "Ring.Schedule",
+            "android": "com.techenby.ring.RingFunctions.Schedule",
             "android_params": ["context"],
-            "ios": "AlarmsFunctions.Schedule",
+            "ios": "RingFunctions.Schedule",
             "description": "Schedule an alarm that rings at a time, replacing one with the same id"
         },
         {
-            "name": "Alarms.Cancel",
-            "android": "com.techenby.alarms.AlarmsFunctions.Cancel",
+            "name": "Ring.Cancel",
+            "android": "com.techenby.ring.RingFunctions.Cancel",
             "android_params": ["context"],
-            "ios": "AlarmsFunctions.Cancel",
+            "ios": "RingFunctions.Cancel",
             "description": "Cancel an alarm, or stop it if it is ringing"
         },
         {
-            "name": "Alarms.CancelAll",
-            "android": "com.techenby.alarms.AlarmsFunctions.CancelAll",
+            "name": "Ring.CancelAll",
+            "android": "com.techenby.ring.RingFunctions.CancelAll",
             "android_params": ["context"],
-            "ios": "AlarmsFunctions.CancelAll",
+            "ios": "RingFunctions.CancelAll",
             "description": "Cancel every alarm this app scheduled"
         },
         {
-            "name": "Alarms.Scheduled",
-            "android": "com.techenby.alarms.AlarmsFunctions.Scheduled",
+            "name": "Ring.Scheduled",
+            "android": "com.techenby.ring.RingFunctions.Scheduled",
             "android_params": ["context"],
-            "ios": "AlarmsFunctions.Scheduled",
+            "ios": "RingFunctions.Scheduled",
             "description": "List the alarms that are scheduled or ringing"
         }
     ],
@@ -62,7 +62,7 @@
         },
         "activities": [
             {
-                "name": "com.techenby.alarms.AlarmActivity",
+                "name": "com.techenby.ring.AlarmActivity",
                 "exported": false,
                 "launchMode": "singleInstance",
                 "theme": "@android:style/Theme.DeviceDefault.NoActionBar"
@@ -70,18 +70,18 @@
         ],
         "services": [
             {
-                "name": "com.techenby.alarms.AlarmRingService",
+                "name": "com.techenby.ring.AlarmRingService",
                 "exported": false,
                 "foregroundServiceType": "mediaPlayback"
             }
         ],
         "receivers": [
             {
-                "name": "com.techenby.alarms.AlarmReceiver",
+                "name": "com.techenby.ring.AlarmReceiver",
                 "exported": false
             },
             {
-                "name": "com.techenby.alarms.AlarmBootReceiver",
+                "name": "com.techenby.ring.AlarmBootReceiver",
                 "exported": false,
                 "intent_filters": [
                     {
@@ -104,8 +104,8 @@
     },
 
     "events": [
-        "Techenby\\Alarms\\Events\\AlarmStopped",
-        "Techenby\\Alarms\\Events\\AlarmRepeated",
-        "Techenby\\Alarms\\Events\\PermissionChanged"
+        "Techenby\\Ring\\Events\\AlarmStopped",
+        "Techenby\\Ring\\Events\\AlarmRepeated",
+        "Techenby\\Ring\\Events\\PermissionChanged"
     ]
 }

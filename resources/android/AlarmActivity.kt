@@ -1,4 +1,4 @@
-package com.techenby.alarms
+package com.techenby.ring
 
 import android.app.Activity
 import android.content.Context
@@ -21,7 +21,7 @@ import java.util.Date
 class AlarmActivity : Activity() {
 
     companion object {
-        private const val EXTRA_ACTION = "com.techenby.alarms.ACTION"
+        private const val EXTRA_ACTION = "com.techenby.ring.ACTION"
         private var current: WeakReference<AlarmActivity>? = null
 
         fun intent(context: Context, id: String, action: String? = null): Intent =

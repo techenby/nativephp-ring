@@ -1,5 +1,5 @@
 {
-    "name": "techenby/nativephp-alarms",
+    "name": "techenby/nativephp-ring",
     "description": "Alarms and timers that ring like the Clock app, for NativePHP Mobile. AlarmKit on iOS 26+, a full-screen alarm on Android.",
     "type": "nativephp-plugin",
     "keywords": [
@@ -27,21 +27,21 @@
     },
     "autoload": {
         "psr-4": {
-            "Techenby\\Alarms\\": "src/"
+            "Techenby\\Ring\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Techenby\\Alarms\\Tests\\": "tests/"
+            "Techenby\\Ring\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Techenby\\Alarms\\AlarmsServiceProvider"
+                "Techenby\\Ring\\RingServiceProvider"
             ],
             "aliases": {
-                "Alarms": "Techenby\\Alarms\\Facades\\Alarms"
+                "Ring": "Techenby\\Ring\\Facades\\Ring"
             }
         },
         "nativephp": {

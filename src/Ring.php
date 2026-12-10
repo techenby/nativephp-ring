@@ -1,12 +1,12 @@
 <?php
 
-namespace Techenby\Alarms;
+namespace Techenby\Ring;
 
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 
-class Alarms
+class Ring
 {
     /**
      * An alarm that rings $seconds from now.
@@ -30,7 +30,7 @@ class Alarms
 
     public function status(): AlarmStatus
     {
-        $result = $this->call('Alarms.Status');
+        $result = $this->call('Ring.Status');
 
         return $result === null ? AlarmStatus::unsupported() : AlarmStatus::fromArray($result);
     }
@@ -41,17 +41,17 @@ class Alarms
      */
     public function requestPermission(): void
     {
-        $this->call('Alarms.RequestPermission');
+        $this->call('Ring.RequestPermission');
     }
 
     public function cancel(string $id): void
     {
-        $this->call('Alarms.Cancel', ['id' => $id]);
+        $this->call('Ring.Cancel', ['id' => $id]);
     }
 
     public function cancelAll(): void
     {
-        $this->call('Alarms.CancelAll');
+        $this->call('Ring.CancelAll');
     }
 
     /**
@@ -59,7 +59,7 @@ class Alarms
      */
     public function scheduled(): array
     {
-        $alarms = $this->call('Alarms.Scheduled')['alarms'] ?? [];
+        $alarms = $this->call('Ring.Scheduled')['alarms'] ?? [];
 
         return array_values(array_map(
             fn (array $alarm): ScheduledAlarm => ScheduledAlarm::fromArray($alarm),
@@ -69,7 +69,7 @@ class Alarms
 
     public function send(PendingAlarm $alarm): bool
     {
-        return ($this->call('Alarms.Schedule', $alarm->toArray())['scheduled'] ?? false) === true;
+        return ($this->call('Ring.Schedule', $alarm->toArray())['scheduled'] ?? false) === true;
     }
 
     /**

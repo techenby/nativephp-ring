@@ -1,0 +1,63 @@
+{
+    "name": "techenby/nativephp-alarms",
+    "description": "Alarms and timers that ring like the Clock app, for NativePHP Mobile. AlarmKit on iOS 26+, a full-screen alarm on Android.",
+    "type": "nativephp-plugin",
+    "keywords": [
+        "nativephp",
+        "alarm",
+        "timer",
+        "alarmkit",
+        "laravel"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Andy Swick",
+            "email": "andy@techenby.com"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "nativephp/mobile": "^4.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.20",
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Techenby\\Alarms\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Techenby\\Alarms\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Techenby\\Alarms\\AlarmsServiceProvider"
+            ],
+            "aliases": {
+                "Alarms": "Techenby\\Alarms\\Facades\\Alarms"
+            }
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "lint": "pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

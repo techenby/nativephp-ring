@@ -1,0 +1,111 @@
+{
+    "namespace": "Alarms",
+
+    "bridge_functions": [
+        {
+            "name": "Alarms.Status",
+            "android": "com.techenby.alarms.AlarmsFunctions.Status",
+            "android_params": ["context"],
+            "ios": "AlarmsFunctions.Status",
+            "description": "Whether alarms can ring on this device, and whether the user allows them"
+        },
+        {
+            "name": "Alarms.RequestPermission",
+            "android": "com.techenby.alarms.AlarmsFunctions.RequestPermission",
+            "ios": "AlarmsFunctions.RequestPermission",
+            "description": "Ask the user to allow alarms (emits PermissionChanged)"
+        },
+        {
+            "name": "Alarms.Schedule",
+            "android": "com.techenby.alarms.AlarmsFunctions.Schedule",
+            "android_params": ["context"],
+            "ios": "AlarmsFunctions.Schedule",
+            "description": "Schedule an alarm that rings at a time, replacing one with the same id"
+        },
+        {
+            "name": "Alarms.Cancel",
+            "android": "com.techenby.alarms.AlarmsFunctions.Cancel",
+            "android_params": ["context"],
+            "ios": "AlarmsFunctions.Cancel",
+            "description": "Cancel an alarm, or stop it if it is ringing"
+        },
+        {
+            "name": "Alarms.CancelAll",
+            "android": "com.techenby.alarms.AlarmsFunctions.CancelAll",
+            "android_params": ["context"],
+            "ios": "AlarmsFunctions.CancelAll",
+            "description": "Cancel every alarm this app scheduled"
+        },
+        {
+            "name": "Alarms.Scheduled",
+            "android": "com.techenby.alarms.AlarmsFunctions.Scheduled",
+            "android_params": ["context"],
+            "ios": "AlarmsFunctions.Scheduled",
+            "description": "List the alarms that are scheduled or ringing"
+        }
+    ],
+
+    "android": {
+        "min_version": 26,
+        "permissions": [
+            "android.permission.SCHEDULE_EXACT_ALARM",
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.USE_FULL_SCREEN_INTENT",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "android.permission.WAKE_LOCK",
+            "android.permission.VIBRATE"
+        ],
+        "dependencies": {
+            "implementation": []
+        },
+        "activities": [
+            {
+                "name": "com.techenby.alarms.AlarmActivity",
+                "exported": false,
+                "launchMode": "singleInstance",
+                "theme": "@android:style/Theme.DeviceDefault.NoActionBar"
+            }
+        ],
+        "services": [
+            {
+                "name": "com.techenby.alarms.AlarmRingService",
+                "exported": false,
+                "foregroundServiceType": "mediaPlayback"
+            }
+        ],
+        "receivers": [
+            {
+                "name": "com.techenby.alarms.AlarmReceiver",
+                "exported": false
+            },
+            {
+                "name": "com.techenby.alarms.AlarmBootReceiver",
+                "exported": false,
+                "intent_filters": [
+                    {
+                        "action": "android.intent.action.BOOT_COMPLETED"
+                    }
+                ]
+            }
+        ]
+    },
+
+    "ios": {
+        "min_version": "18.0",
+        "info_plist": {
+            "NSAlarmKitUsageDescription": "This app rings alarms and timers, even when your phone is on silent."
+        },
+        "dependencies": {
+            "swift_packages": [],
+            "pods": []
+        }
+    },
+
+    "events": [
+        "Techenby\\Alarms\\Events\\AlarmStopped",
+        "Techenby\\Alarms\\Events\\AlarmRepeated",
+        "Techenby\\Alarms\\Events\\PermissionChanged"
+    ]
+}
